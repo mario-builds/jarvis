@@ -3060,7 +3060,7 @@ async def test_live_open_calculator_app_context_push_reflex_math_and_tool_dedup(
         assert typed.press_enter is True
         assert typed.clear_before is True
 
-        # Trailing Live delegate_deep_task is short-circuited -> 0 gemini-4-hydrogen calls!
+        # Trailing Live delegate_deep_task is short-circuited -> 0 gemini-helium calls!
         await orch._handle_live_event(
             ToolCallEvent(
                 call_id="calc-deep-1",
@@ -4019,7 +4019,7 @@ async def test_local_grounder_click_element_miss_recovery_and_fallback() -> None
         assert len(grounder.ground_calls) == 1
         assert grounder.ground_calls[0][0] == "Save changes button"
         assert grounder.ground_calls[0][1] is not None  # active-window crop passed!
-        assert deep_agent.run_turn_calls == []  # ZERO gemini-4-hydrogen calls!
+        assert deep_agent.run_turn_calls == []  # ZERO gemini-helium calls!
         assert len(driver.executed) == 1
         assert isinstance(driver.executed[0][0], ClickAction)
         assert (driver.executed[0][0].x, driver.executed[0][0].y) == (640, 420)
@@ -4030,7 +4030,7 @@ async def test_local_grounder_click_element_miss_recovery_and_fallback() -> None
             for cid, _, resp, sched in tool_results
         )
 
-        # 2. Local grounder NOT ready (e.g. still loading or gaming VRAM guard) -> seamless fallback to gemini-4-hydrogen!
+        # 2. Local grounder NOT ready (e.g. still loading or gaming VRAM guard) -> seamless fallback to gemini-helium!
         driver.executed.clear()
         tool_results.clear()
         grounder.is_ready = False

@@ -1113,7 +1113,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_run.add_argument(
         "--fast-model",
         default=None,
-        help="Optional fast action model ID for RouteTier.FAST (default: '' uses --action-model gemini-4-hydrogen).",
+        help="Optional fast action model ID for RouteTier.FAST (default: '' uses --action-model gemini-helium).",
     )
     p_run.add_argument(
         "--pipeline",
@@ -1277,7 +1277,7 @@ def build_parser() -> argparse.ArgumentParser:
     p_prompt.add_argument(
         "--fast-model",
         default=None,
-        help="Optional fast action model ID for RouteTier.FAST (default: '' uses --action-model gemini-4-hydrogen).",
+        help="Optional fast action model ID for RouteTier.FAST (default: '' uses --action-model gemini-helium).",
     )
     p_prompt.add_argument(
         "--thinking-level",

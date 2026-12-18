@@ -15,7 +15,7 @@ Jarvis watches your screen on demand, listens locally for **"Hey Jarvis"** at `$
 - **3-Layer Execution Cascade:**
   1. **Layer 1 — Local Reflex (`<15 ms`, `$0`):** App-aware deterministic router + direct Hyprland Unix sockets (`.socket.sock` / `.socket2.sock`) handle workspace switches, window management, calculator math, browser tabs/search, scrolling, and safe typing instantaneously.
   2. **Layer 2 — Persistent Live Multimodal (`gemini-live-1`):** Full-duplex multimodal WebSocket streaming 16 kHz mic audio + change-gated `1280px` (`720p`) screen frames and sharp `1920px` (`1080p`) action keyframes with sequential FIFO tool chaining and automatic fallback (`gemini-4-live` → `gemini-3.8-live`).
-  3. **Layer 3 — Deep Vision & Precision Grounding (`gemini-decision-2` + `gemini-4-hydrogen`):** Multimodal routing/safety gate, native Computer Use, active-window cropping, AT-SPI/Chrome CDP semantic grounding (`~30 ms`, `$0`), on-demand local GPU click grounding (`~500–850 ms`, `$0`), and `<2 ms` ROI-diff click-miss recovery with a 2× zoomed crosshair re-click.
+  3. **Layer 3 — Deep Vision & Precision Grounding (`gemini-decision-2` + `gemini-helium`):** Multimodal routing/safety gate, native Computer Use, active-window cropping, AT-SPI/Chrome CDP semantic grounding (`~30 ms`, `$0`), on-demand local GPU click grounding (`~500–850 ms`, `$0`), and `<2 ms` ROI-diff click-miss recovery with a 2× zoomed crosshair re-click.
 - **Gaming-Safe On-Demand GPU Grounding:** Optional local `Qwen3.5-9B` (`llama-server`) loads asynchronously *only* while Jarvis is awake, checks `nvidia-smi` free VRAM first (automatically skipping if free VRAM `< 8500 MiB` so active games are untouched), and terminates immediately on standby (`0 MB` VRAM).
 - **Strict Privacy & Safety Guardrails:** Human mouse-move yield (`25 px`), double-`Esc` emergency kill switch, destructive-action Approve/Cancel banner, `--dry-run` visual preview, single-instance lockfile, crimson orb billing/quota alerts, and strictly in-memory media (frames and audio are never written to disk).
 
@@ -42,7 +42,7 @@ flowchart TD
 
     GND --> SEM["1. desktop/semantic.py - AT-SPI and Chrome CDP ~30ms"]
     SEM -->|"miss"| LG["2. brain/local_grounder.py - On-Demand Qwen3.5-9B GPU ~600ms"]
-    LG -->|"miss or busy"| CLOUD["3. Gemini 4 Hydrogen 1080p / Window Crop"]
+    LG -->|"miss or busy"| CLOUD["3. Gemini Helium 1080p / Window Crop"]
 
     L1 --> INP["desktop/input_driver.py - hyprctl cursor, uinput, wtype, wl-copy"]
     SEM -->|"hit"| INP
@@ -72,7 +72,7 @@ flowchart TD
 | `brain/live_session.py` | Full-duplex `v1beta` Gemini Live Multimodal WebSocket (`gemini-live-1` with fallback to `gemini-4-live` / `gemini-3.8-live`), sliding-window context compression, silent audio discard, and typed tool events. |
 | `brain/local_grounder.py` | On-demand `llama-server` lifecycle manager for `Qwen3.5-9B` GGUF + `mmproj`, with `nvidia-smi` VRAM guard (`≥8500 MiB` free), GPU 0 pinning, non-blocking startup, and instant teardown on standby. |
 | `brain/decision_gate.py` | Stage 1 Gemini Decisions 2 (`gemini-decision-2`) parallel intent/risk/routing gate + sub-ms local heuristic fallback. |
-| `brain/action_agent.py` | Stage 2 Gemini Interactions API (`gemini-4-hydrogen`) native `computer_use` + overlay tool agent, plus OpenAI-compatible local VLM and deterministic mock agents. |
+| `brain/action_agent.py` | Stage 2 Gemini Interactions API (`gemini-helium`) native `computer_use` + overlay tool agent, plus OpenAI-compatible local VLM and deterministic mock agents. |
 | `overlay/gtk_overlay.py` & `overlay/client.py` | Standalone system-Python (`/usr/bin/python3`) GTK4 + `gtk4-layer-shell` transparent click-through overlay driven over JSON-lines IPC. |
 | `runtime/orchestrator.py` | Central async event loop uniting standby/awake lifecycle, FIFO Live tool execution, multi-step focus/navigation settle, duplicate action/typing guards, safety gates, and error alerts. |
 
@@ -241,7 +241,7 @@ All Gemini requests use `google-genai >= 3.2` (tested with `3.10.0`) on `http_op
 |---|---|---|
 | Layer 2: Persistent Live Multimodal | `gemini-live-1` *(auto-fallback: `gemini-4-live`, `gemini-3.8-live`)* | `JARVIS_LIVE_MULTIMODAL_MODEL` |
 | Layer 3: Multimodal Router & Safety Gate | `gemini-decision-2` | `JARVIS_DECISION_MODEL` |
-| Layer 3: Deep Computer Use & Overlay Agent | `gemini-4-hydrogen` (`thinking_level="low"`) | `JARVIS_ACTION_MODEL` |
+| Layer 3: Deep Computer Use & Overlay Agent | `gemini-helium` (`thinking_level="low"`) | `JARVIS_ACTION_MODEL` |
 | Classic Streaming STT | `gemini-transcribe-live-1` | `JARVIS_TRANSCRIBE_MODEL` |
 
 ### Getting Your Key & Managing Spend
@@ -262,7 +262,7 @@ All Gemini requests use `google-genai >= 3.2` (tested with `3.10.0`) on `http_op
      gemini_api_key = "your-google-ai-studio-key"
      pipeline = "auto"
      live_multimodal_model = "gemini-live-1"
-     action_model = "gemini-4-hydrogen"
+     action_model = "gemini-helium"
      decision_model = "gemini-decision-2"
      thinking_level = "low"
      safety_confirm_destructive = true
@@ -300,7 +300,7 @@ Settings are resolved in strict precedence order:
 | `live_multimodal_model` | `JARVIS_LIVE_MULTIMODAL_MODEL` | `"gemini-live-1"` | Auto-falls back to `gemini-4-live`, `gemini-3.8-live`. |
 | `local_reflex_enabled` | `JARVIS_LOCAL_REFLEX_ENABLED` | `true` | `<15 ms`, `$0` local deterministic OS/WM/browser router. |
 | `decision_model` | `JARVIS_DECISION_MODEL` | `"gemini-decision-2"` | Classic Stage 1 multimodal router & safety gate. |
-| `action_model` | `JARVIS_ACTION_MODEL` | `"gemini-4-hydrogen"` | Deep Computer Use & overlay model. |
+| `action_model` | `JARVIS_ACTION_MODEL` | `"gemini-helium"` | Deep Computer Use & overlay model. |
 | `fast_action_model` | `JARVIS_FAST_ACTION_MODEL` | `""` | Optional fast-tier override (empty uses `action_model`). |
 | `transcribe_model` | `JARVIS_TRANSCRIBE_MODEL` | `"gemini-transcribe-live-1"` | Classic streaming STT model. |
 | `thinking_level` | `JARVIS_THINKING_LEVEL` | `"low"` | `minimal` \| `low` \| `medium` \| `high`. |

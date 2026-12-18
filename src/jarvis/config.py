@@ -134,12 +134,12 @@ class JarvisConfig(BaseSettings):
         description="Fast multimodal decision/routing model (v1beta Decisions API).",
     )
     action_model: str = Field(
-        default="gemini-4-hydrogen",
-        description="Primary deep computer-use and overlay brain model (e.g. gemini-4-hydrogen).",
+        default="gemini-helium",
+        description="Primary deep computer-use and overlay brain model (e.g. gemini-helium).",
     )
     fast_action_model: str = Field(
         default="",
-        description="Optional fast action model override for RouteTier.FAST turns (default: '' uses action_model='gemini-4-hydrogen' for all turns).",
+        description="Optional fast action model override for RouteTier.FAST turns (default: '' uses action_model='gemini-helium' for all turns).",
     )
     speculative_routing: bool = Field(
         default=True,
@@ -220,7 +220,7 @@ class JarvisConfig(BaseSettings):
     )
     thinking_level: ThinkingLevel = Field(
         default="low",
-        description="Thinking budget tier for Gemini action models (minimal|low|medium|high). Defaults to 'low' for gemini-4-hydrogen compatibility.",
+        description="Thinking budget tier for Gemini action models (minimal|low|medium|high). Defaults to 'low' for gemini-helium.",
     )
     fast_typed_prompts: bool = Field(
         default=True,

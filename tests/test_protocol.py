@@ -261,7 +261,7 @@ def test_config_defaults_env_and_toml(
     missing_toml = tmp_path / "does-not-exist.toml"
     cfg = load_config(config_path=missing_toml)
     assert cfg.decision_model == "gemini-decision-2"
-    assert cfg.action_model == "gemini-4-hydrogen"
+    assert cfg.action_model == "gemini-helium"
     assert cfg.fast_action_model == ""
     assert cfg.speculative_routing is True
     assert cfg.pipeline == "auto"

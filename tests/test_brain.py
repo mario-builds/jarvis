@@ -113,7 +113,7 @@ def _gemini_config(**overrides: Any) -> JarvisConfig:
     defaults: dict[str, Any] = {
         "gemini_api_key": "test-gemini-key",
         "decision_model": "gemini-decision-2",
-        "action_model": "gemini-4-hydrogen",
+        "action_model": "gemini-helium",
         "safety_confirm_destructive": True,
     }
     defaults.update(overrides)
@@ -657,9 +657,9 @@ async def test_gemini_action_agent_interactions_tools_and_continuation() -> None
     verdict = DecisionVerdict(should_act=True, intent=DecisionIntent.PC_CONTROL)
     res1 = await agent.run_turn("search for hyprland", frame=_sample_frame(), verdict=verdict)
 
-    # Verify Interactions API request payload (uses default gemini-4-hydrogen + low thinking)
+    # Verify Interactions API request payload (uses default gemini-helium + low thinking)
     first_kwargs = mock_client.aio.interactions.create.call_args_list[0].kwargs
-    assert first_kwargs["model"] == "gemini-4-hydrogen"
+    assert first_kwargs["model"] == "gemini-helium"
     assert first_kwargs["response_modalities"] == ["text"]
     assert first_kwargs["generation_config"] == {
         "thinking_level": "low",
@@ -676,7 +676,7 @@ async def test_gemini_action_agent_interactions_tools_and_continuation() -> None
     assert tool_names == (
         OVERLAY_TOOL_NAMES | {DESKTOP_SEQUENCE_TOOL_NAME, OPEN_APP_TOOL_NAME, CLOSE_APP_TOOL_NAME}
     )
-    assert agent.last_metrics["model"] == "gemini-4-hydrogen"
+    assert agent.last_metrics["model"] == "gemini-helium"
     assert agent.last_metrics["thinking_level"] == "low"
     assert agent.last_metrics["action_count"] == 2
     assert agent.last_metrics["dropped_calls"] == []
@@ -701,7 +701,7 @@ async def test_gemini_action_agent_interactions_tools_and_continuation() -> None
     res2 = await agent.submit_action_results(action_results, fresh_frame=_sample_frame())
 
     second_kwargs = mock_client.aio.interactions.create.call_args_list[1].kwargs
-    assert second_kwargs["model"] == "gemini-4-hydrogen"
+    assert second_kwargs["model"] == "gemini-helium"
     assert second_kwargs["previous_interaction_id"] == "int_step_1"
     cont_input = second_kwargs["input"]
     # Should include both the pending overlay ack and the grouped computer_use result
@@ -784,7 +784,7 @@ async def test_gemini_action_agent_falls_back_to_generate_content_on_404() -> No
     mock_client.aio.interactions.create.assert_awaited_once()
     mock_client.aio.models.generate_content.assert_awaited_once()
     gc_kwargs = mock_client.aio.models.generate_content.call_args.kwargs
-    assert gc_kwargs["model"] == "gemini-4-hydrogen"
+    assert gc_kwargs["model"] == "gemini-helium"
     assert gc_kwargs["config"].tools[0].computer_use is not None
     assert gc_kwargs["config"].thinking_config.thinking_level == genai_types.ThinkingLevel.LOW
     assert gc_kwargs["config"].thinking_config.include_thoughts is False
@@ -925,7 +925,7 @@ async def test_gemini_action_agent_400_fallback_narrowed() -> None:
 
 
 async def test_gemini_action_agent_thinking_level_400_retries_and_caches_without_fallback() -> None:
-    """Reproduce exact gemini-4-hydrogen 400 error on THINKING_LEVEL_MINIMAL."""
+    """Reproduce 400 error on THINKING_LEVEL_MINIMAL and verify retry/cache."""
     err_minimal_400 = genai_errors.ClientError(
         400,
         {
@@ -966,7 +966,7 @@ async def test_gemini_action_agent_thinking_level_400_retries_and_caches_without
     mock_client.aio.models.generate_content = AsyncMock()
 
     agent = GeminiActionAgent(
-        _gemini_config(action_model="gemini-4-hydrogen", thinking_level="minimal"),
+        _gemini_config(action_model="gemini-helium", thinking_level="minimal"),
         client=mock_client,
     )
     res1 = await agent.run_turn("explain this screen", frame=_sample_frame())
@@ -1563,7 +1563,7 @@ async def test_fast_action_model_routing_and_404_fallback() -> None:
     mock_client.aio.interactions.create = AsyncMock(side_effect=[ok_fast, ok_deep])
 
     agent = GeminiActionAgent(
-        _gemini_config(action_model="gemini-4-hydrogen", fast_action_model="gemini-3.8-flash"),
+        _gemini_config(action_model="gemini-helium", fast_action_model="gemini-3.8-flash"),
         client=mock_client,
     )
     r_fast = await agent.run_turn(
@@ -1578,7 +1578,7 @@ async def test_fast_action_model_routing_and_404_fallback() -> None:
     assert kw_fast["model"] == "gemini-3.8-flash"
     assert kw_fast["generation_config"]["thinking_level"] == "minimal"
 
-    # Switching from FAST (gemini-3.8-flash) to DEEP (gemini-4-hydrogen) resets chain cleanly!
+    # Switching from FAST (gemini-3.8-flash) to DEEP (gemini-helium) resets chain cleanly!
     r_deep = await agent.run_turn(
         "debug complex multi-window layout",
         frame=_sample_frame(),
@@ -1588,7 +1588,7 @@ async def test_fast_action_model_routing_and_404_fallback() -> None:
     )
     assert r_deep.summary_text == "Deep done."
     kw_deep = mock_client.aio.interactions.create.call_args_list[1].kwargs
-    assert kw_deep["model"] == "gemini-4-hydrogen"
+    assert kw_deep["model"] == "gemini-helium"
     assert kw_deep["generation_config"]["thinking_level"] == "low"
     assert "previous_interaction_id" not in kw_deep
 
@@ -1603,7 +1603,7 @@ async def test_fast_action_model_routing_and_404_fallback() -> None:
     mock_client2.aio.models.generate_content = AsyncMock()
 
     agent2 = GeminiActionAgent(
-        _gemini_config(action_model="gemini-4-hydrogen", fast_action_model="gemini-3.8-flash"),
+        _gemini_config(action_model="gemini-helium", fast_action_model="gemini-3.8-flash"),
         client=mock_client2,
     )
     fast_v = DecisionVerdict(
@@ -1614,12 +1614,12 @@ async def test_fast_action_model_routing_and_404_fallback() -> None:
     assert agent2._using_generate_content_fallback is False
     mock_client2.aio.models.generate_content.assert_not_awaited()
     assert mock_client2.aio.interactions.create.call_args_list[0].kwargs["model"] == "gemini-3.8-flash"
-    assert mock_client2.aio.interactions.create.call_args_list[1].kwargs["model"] == "gemini-4-hydrogen"
+    assert mock_client2.aio.interactions.create.call_args_list[1].kwargs["model"] == "gemini-helium"
 
-    # Next FAST turn goes straight to gemini-4-hydrogen with 0 retries
+    # Next FAST turn goes straight to gemini-helium with 0 retries
     await agent2.run_turn("click stop", frame=_sample_frame(), verdict=fast_v)
     assert mock_client2.aio.interactions.create.await_count == 3
-    assert mock_client2.aio.interactions.create.call_args_list[2].kwargs["model"] == "gemini-4-hydrogen"
+    assert mock_client2.aio.interactions.create.call_args_list[2].kwargs["model"] == "gemini-helium"
 
 
 def test_shared_genai_client_injection_in_factories() -> None:
@@ -2216,7 +2216,7 @@ async def test_action_agent_context_notes_and_refine_missed_click() -> None:
     assert agent.last_interaction_id == "int_preserved"  # Interactions chain untouched!
 
     gc_kw = mock_client.aio.models.generate_content.call_args_list[0].kwargs
-    assert gc_kw["model"] == "gemini-4-hydrogen"
+    assert gc_kw["model"] == "gemini-helium"
     assert gc_kw["config"].response_mime_type == "application/json"
     assert gc_kw["config"].thinking_config.thinking_level == genai_types.ThinkingLevel.LOW
 
@@ -3000,7 +3000,7 @@ def test_sdk_request_models_validate_payloads() -> None:
             "response_modalities": ["text"],
         }
     )
-    assert int_req.model == "gemini-4-hydrogen"
+    assert int_req.model == "gemini-helium"
     assert len(int_req.tools or []) == 9
 
     cont_req = genai_interactions.CreateModelInteraction.model_validate(

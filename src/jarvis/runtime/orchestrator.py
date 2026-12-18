@@ -2565,7 +2565,7 @@ class JarvisOrchestrator:
                         await self._set_state(self.idle_state)
                     return
 
-        # Fallback: sharp 1280px parallel pre-flight + gemini-4-hydrogen precision click
+        # Fallback: sharp 1280px parallel pre-flight + gemini-helium precision click
         goal = (
             f"Click the UI element described as: {desc}"
             + (

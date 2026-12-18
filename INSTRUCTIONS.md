@@ -18,7 +18,7 @@ Jarvis is intentionally layered so that **~80% of the codebase is strictly OS-ag
 | `src/jarvis/config.py` | `JarvisConfig` (`JARVIS_*` env vars, `.env`, TOML) | Shared defaults and settings precedence across all platforms. |
 | `src/jarvis/brain/live_session.py` | `GeminiLiveSession` (`gemini-live-1` with `gemini-4-live` / `gemini-3.8-live` fallback) | `v1beta` WebSocket, sliding-window compression, silent audio discard, typed `LiveSessionEvent`s. |
 | `src/jarvis/brain/decision_gate.py` | `GeminiDecisionGate` (`gemini-decision-2`) & `HeuristicDecisionGate` | Multimodal intent/risk/route classification. |
-| `src/jarvis/brain/action_agent.py` | `GeminiActionAgent` (`gemini-4-hydrogen`), `LocalVLMActionAgent`, `MockActionAgent` | Native `computer_use` + overlay tools + multi-step continuation. |
+| `src/jarvis/brain/action_agent.py` | `GeminiActionAgent` (`gemini-helium`), `LocalVLMActionAgent`, `MockActionAgent` | Native `computer_use` + overlay tools + multi-step continuation. |
 | `src/jarvis/audio/stt.py` | `GeminiLiveSTT`, `SherpaOnnxSTT`, `MockSTT` | Consumes raw 16 kHz mono `s16le` PCM bytes regardless of OS mic backend. |
 | `src/jarvis/audio/wake.py` | `OpenWakeWordDetector`, `TranscriptWakeMatcher` | Pure ONNX/NumPy wake detection with battle-tested memory/thread hygiene. |
 | `src/jarvis/desktop/grounding.py` | `detect_click_miss`, `make_zoomed_crosshair_crop`, `remap_crop_coords`, `UIElement`, `match_ui_element`, active-window crop math | Pure NumPy/PIL visual verification and coordinate remapping. |
@@ -30,8 +30,8 @@ Jarvis is intentionally layered so that **~80% of the codebase is strictly OS-ag
 
 1. **Layer 1 — Local Reflex (`<15 ms`, `$0`):** `LocalReflexRouter.match()` intercepts deterministic, visually unambiguous, 100% safe OS/WM/browser/calculator/media/typing commands before any cloud call.
 2. **Layer 2 — Persistent Silent Live (`gemini-live-1`):** Streams 16 kHz mic PCM + change-gated `1280px` (`720p`) passive frames + sharp `1920px` (`1080p`) action keyframes. Audio responses are **discarded silently**; visual captions and `NON_BLOCKING` tool calls execute sequentially on a strict FIFO queue.
-3. **Layer 3 — Precision Grounding & Deep Vision (`gemini-4-hydrogen`):**
-   - `click_element` cascade: **1. Semantic UI (`~30 ms`, `$0` via Accessibility / Chrome CDP)** → **2. On-Demand Local GPU Grounder (`~500–850 ms`, `$0` via `Qwen3.5-9B` `llama-server`)** → **3. Sharp `1920px` / active-window-cropped `gemini-4-hydrogen`**.
+3. **Layer 3 — Precision Grounding & Deep Vision (`gemini-helium`):**
+   - `click_element` cascade: **1. Semantic UI (`~30 ms`, `$0` via Accessibility / Chrome CDP)** → **2. On-Demand Local GPU Grounder (`~500–850 ms`, `$0` via `Qwen3.5-9B` `llama-server`)** → **3. Sharp `1920px` / active-window-cropped `gemini-helium`**.
    - Post-click `<2 ms` ROI-diff check triggers at most one 2× zoomed crosshair re-click if the click had zero visual effect.
 
 ### Coordinate System Convention
