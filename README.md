@@ -2,6 +2,9 @@
 
 **A silent, visual-first Wayland/Hyprland desktop AI assistant.**
 
+Demo in the second part of the video below:
+https://youtu.be/kZow2_jch2w?si=NsxXtqUbxe72xPgv
+
 Jarvis watches your screen on demand, listens locally for **"Hey Jarvis"** at `$0` cloud cost, responds strictly through a transparent click-through GTK4 overlay (zero audio output), and controls your Linux desktop through a 3-layer cascade combining sub-15 ms local reflexes, Gemini Live Multimodal WebSockets, and optional gaming-safe local GPU click grounding.
 
 > **Porting to macOS, Windows, or another Linux desktop (GNOME/KDE/X11)?** Hand [`INSTRUCTIONS.md`](INSTRUCTIONS.md) to your AI coding agent — it specifies the exact OS-agnostic contracts, the 5 platform adapter boundaries, and every production-tested invariant required to replicate Jarvis natively.
